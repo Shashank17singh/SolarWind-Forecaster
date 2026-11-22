@@ -172,10 +172,10 @@ Continuous Integration is enforced via `.github/workflows/ci.yml`, running autom
 
 ---
 
-## Known Limitations
+## Operational Considerations & Limitations
 
-- Real-time prediction accuracy relies on continuous interplanetary satellite telemetry (ACE / DSCOVR); data stream dropouts require fallback imputation strategies.
-- The 15-minute prediction horizon provides tactical alert capability; longer multi-hour forecasting requires incorporating coronal mass ejection (CME) kinematic propagation models.
+- **Satellite Telemetry Dependency**: Real-time geomagnetic predictions rely on continuous solar wind feeds from upstream satellites (ACE / DSCOVR); network dropouts trigger fallback forward-fill imputation.
+- **Forecasting Horizons**: The 15-minute prediction horizon provides tactical operational warning for geomagnetically induced currents; extended multi-hour forecasting requires assimilating coronal mass ejection (CME) kinematic models.
 
 ---
 
