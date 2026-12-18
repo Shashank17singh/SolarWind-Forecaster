@@ -7,18 +7,15 @@ else:
     from metadata_io import read_metadata
 
 
-import numpy as np
 import pandas as pd
 import tensorflow as tf
+from dst_window_metrics import DEFAULT_WINDOWS, Window, _corr, _rmse, predict_series
 from train_dst_lstm_attention import (
     FEATURE_COLS,
     _interpolate_missing,
     _load_dst_csv,
     _load_hourly_omni,
 )
-
-
-from dst_window_metrics import DEFAULT_WINDOWS, Window, _corr, _rmse, predict_series
 
 
 def _predict_series(df, mean, std, seq_len, horizon_hours, model):

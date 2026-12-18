@@ -8,19 +8,17 @@ else:
     from metadata_io import read_metadata
 
 
-import numpy as np
 import pandas as pd
 import tensorflow as tf
+from dst_window_metrics import DEFAULT_WINDOWS as WINDOWS
+from dst_window_metrics import _corr, _rmse
+from dst_window_metrics import predict_series as _predict_series
 from train_dst_lstm_attention import (
     FEATURE_COLS,
     _interpolate_missing,
     _load_dst_csv,
     _load_hourly_omni,
 )
-
-
-from dst_window_metrics import DEFAULT_WINDOWS as WINDOWS
-from dst_window_metrics import _corr, _rmse, predict_series as _predict_series
 
 
 def evaluate(
