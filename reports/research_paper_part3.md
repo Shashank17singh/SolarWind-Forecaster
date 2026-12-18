@@ -8,59 +8,16 @@
 
 ## 8.1 System Overview
 
-The operational deployment consists of six major subsystems:
+The deployment pipeline has five layers.
 
-```
-┌─────────────────────────────────────────────────────────────┐
-│                    Data Ingestion Layer                      │
-│  ┌──────────┐  ┌──────────┐  ┌──────────┐  ┌──────────┐   │
-│  │  OMNI    │  │  Kyoto   │  │  NOAA    │  │  GOES    │   │
-│  │  Solar   │  │   Dst    │  │  Alerts  │  │   XRS    │   │
-│  │  Wind    │  │  Index   │  │          │  │  Flares  │   │
-│  └────┬─────┘  └────┬─────┘  └────┬─────┘  └────┬─────┘   │
-└───────┼─────────────┼─────────────┼─────────────┼──────────┘
-        │             │             │             │
-        └─────────────┴─────────────┴─────────────┘
-                      │
-        ┌─────────────▼─────────────┐
-        │   Data Processing Layer    │
-        │  ┌──────────────────────┐  │
-        │  │  Parse & Normalize   │  │
-        │  │  Feature Engineering │  │
-        │  │  Quality Checks      │  │
-        │  │  Gap Filling         │  │
-        │  └──────────┬───────────┘  │
-        └─────────────┼───────────────┘
-                      │
-        ┌─────────────▼─────────────┐
-        │   Prediction Layer         │
-        │  ┌──────────────────────┐  │
-        │  │  Dst LSTM Model      │  │
-        │  │  Solar Wind LSTM     │  │
-        │  │  LightGBM Classifiers│  │
-        │  │  Ensemble Logic      │  │
-        │  └──────────┬───────────┘  │
-        └─────────────┼───────────────┘
-                      │
-        ┌─────────────▼─────────────┐
-        │   API & Caching Layer      │
-        │  ┌──────────────────────┐  │
-        │  │  RESTful API         │  │
-        │  │  Rate Limiting       │  │
-        │  │  Authentication      │  │
-        │  │  Response Caching    │  │
-        │  └──────────┬───────────┘  │
-        └─────────────┼───────────────┘
-                      │
-        ┌─────────────▼─────────────┐
-        │   Presentation Layer       │
-        │  ┌──────────────────────┐  │
-        │  │  Next.js Dashboard   │  │
-        │  │  Real-time Charts    │  │
-        │  │  Alert Notifications │  │
-        │  │  Historical Analysis │  │
-        │  └──────────────────────┘  │
-        └───────────────────────────┘
+```mermaid
+flowchart TD
+    sources["Data ingestion<br/>OMNI solar wind · Kyoto Dst index · NOAA alerts · GOES XRS flares"]
+    processing["Data processing<br/>Parse and normalize · feature engineering · quality checks · gap filling"]
+    prediction["Prediction<br/>Dst LSTM · solar wind LSTM · LightGBM classifiers · ensemble logic"]
+    api["API and caching<br/>REST API · rate limiting · authentication · response caching"]
+    dashboard["Presentation<br/>Next.js dashboard · real-time charts · alert notifications · historical analysis"]
+    sources --> processing --> prediction --> api --> dashboard
 ```
 
 ## 8.2 Data Ingestion Pipeline
@@ -376,7 +333,7 @@ python3 src/fetch_kyoto_dst.py \
 
 ### 8.5.1 Registry Structure
 
-**File**: `models_deploy/registry.json`
+**File**: `models_deploy/registry.json.gz`
 
 **Schema**:
 

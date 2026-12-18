@@ -1,7 +1,11 @@
 import argparse
-import json
 import os
-from dataclasses import dataclass
+
+if __package__:
+    from .metadata_io import read_metadata
+else:
+    from metadata_io import read_metadata
+
 
 import numpy as np
 import pandas as pd
@@ -14,77 +18,12 @@ from train_dst_lstm_attention import (
 )
 
 
-@dataclass
-class Window:
-    name: str
-    start: pd.Timestamp
-    end: pd.Timestamp
+from dst_window_metrics import DEFAULT_WINDOWS, Window, _corr, _rmse, predict_series
 
 
-DEFAULT_WINDOWS = [
-    Window(
-        "2023-02-14_to_2023-05-05",
-        pd.Timestamp("2023-02-14"),
-        pd.Timestamp("2023-05-05 23:00:00"),
-    ),
-    Window(
-        "2024-04-24_to_2024-05-31",
-        pd.Timestamp("2024-04-24"),
-        pd.Timestamp("2024-05-31 23:00:00"),
-    ),
-]
-
-
-def _standardize(df: pd.DataFrame, mean: dict, std: dict) -> pd.DataFrame:
-    out = df.copy()
-    for col in FEATURE_COLS:
-        out[col] = (out[col] - mean[col]) / (std[col] if std[col] else 1.0)
-    return out
-
-
-def _predict_series(
-    df: pd.DataFrame,
-    mean: dict,
-    std: dict,
-    seq_len: int,
-    horizon_hours: int,
-    model: tf.keras.Model,
-):
-    df = _standardize(df, mean, std)
-
-    X = df[FEATURE_COLS].to_numpy(dtype=np.float32)
-    y = df["dst_target"].to_numpy(dtype=np.float32)
-    target_offset = seq_len - 1 + horizon_hours
-    if len(y) <= target_offset:
-        raise ValueError("Not enough rows to create sequences for evaluation.")
-
-    targets = y[target_offset:]
-    end_index = len(X) - target_offset - 1
-    times = df.index[target_offset:]
-
-    ds = tf.keras.utils.timeseries_dataset_from_array(
-        data=X,
-        targets=targets,
-        sequence_length=seq_len,
-        sequence_stride=1,
-        sampling_rate=1,
-        start_index=0,
-        end_index=end_index,
-        batch_size=256,
-        shuffle=False,
-    )
-    preds = model.predict(ds, verbose=0).reshape(-1)
-    return times[: len(preds)], targets[: len(preds)], preds
-
-
-def _rmse(a: np.ndarray, b: np.ndarray) -> float:
-    return float(np.sqrt(np.mean((a - b) ** 2)))
-
-
-def _corr(a: np.ndarray, b: np.ndarray) -> float:
-    if len(a) < 2:
-        return float("nan")
-    return float(np.corrcoef(a, b)[0, 1])
+def _predict_series(df, mean, std, seq_len, horizon_hours, model):
+    times, targets, preds = predict_series(df, mean, std, seq_len, horizon_hours, model)
+    return times[: len(preds)], targets, preds
 
 
 def _load_base_dataframe(
@@ -177,64 +116,31 @@ def _plot_window(
     corr = _corr(plot_df["dst_true"].to_numpy(), plot_df["dst_pred"].to_numpy())
 
     if two_panel:
-        fig, axes = plt.subplots(2, 1, figsize=(12, 6), sharex=True)
-        ax = axes[0]
-        ax.plot(plot_df.index, plot_df["dst_true"], label="Dst (true)", color="#f59e0b")
-        ax.plot(
-            plot_df.index,
-            plot_df["dst_pred"],
-            label="Model prediction",
-            color="#2563eb",
-        )
-        if "dst_baseline" in plot_df.columns:
-            ax.plot(
-                plot_df.index,
-                plot_df["dst_baseline"],
-                label="Baseline",
-                color="#10b981",
-            )
-        ax.set_ylabel("nT")
-        ax.legend(loc="lower left")
-        title = f"Dst Prediction: {window.name}"
-        if title_suffix:
-            title = f"{title} ({title_suffix})"
-        ax.set_title(f"{title} | RMSE={rmse:.3f} Corr={corr:.3f}")
-
-        ax2 = axes[1]
-        ax2.plot(
-            plot_df.index,
-            plot_df["dst_pred"],
-            label="Model prediction",
-            color="#2563eb",
-        )
-        ax2.set_ylabel("nT")
-        ax2.set_xlabel("Time")
-        ax2.legend(loc="lower left")
-        fig.tight_layout()
+        fig, (ax, prediction_ax) = plt.subplots(2, 1, figsize=(12, 6), sharex=True)
     else:
         fig, ax = plt.subplots(figsize=(12, 4))
-        ax.plot(plot_df.index, plot_df["dst_true"], label="Dst (true)", color="#f59e0b")
-        ax.plot(
-            plot_df.index,
-            plot_df["dst_pred"],
-            label="Model prediction",
-            color="#2563eb",
+
+    ax.plot(plot_df.index, plot_df["dst_true"], label="Dst (true)", color="#f59e0b")
+    ax.plot(plot_df.index, plot_df["dst_pred"], label="Model prediction", color="#2563eb")
+    if "dst_baseline" in plot_df.columns:
+        ax.plot(plot_df.index, plot_df["dst_baseline"], label="Baseline", color="#10b981")
+    ax.set_ylabel("nT")
+    title = f"Dst Prediction: {window.name}"
+    if title_suffix:
+        title = f"{title} ({title_suffix})"
+    ax.set_title(f"{title} | RMSE={rmse:.3f} Corr={corr:.3f}")
+    ax.legend(loc="lower left")
+
+    if two_panel:
+        prediction_ax.plot(
+            plot_df.index, plot_df["dst_pred"], label="Model prediction", color="#2563eb"
         )
-        if "dst_baseline" in plot_df.columns:
-            ax.plot(
-                plot_df.index,
-                plot_df["dst_baseline"],
-                label="Baseline",
-                color="#10b981",
-            )
-        ax.set_ylabel("nT")
+        prediction_ax.set_ylabel("nT")
+        prediction_ax.set_xlabel("Time")
+        prediction_ax.legend(loc="lower left")
+    else:
         ax.set_xlabel("Time")
-        title = f"Dst Prediction: {window.name}"
-        if title_suffix:
-            title = f"{title} ({title_suffix})"
-        ax.set_title(f"{title} | RMSE={rmse:.3f} Corr={corr:.3f}")
-        ax.legend(loc="lower left")
-        fig.tight_layout()
+    fig.tight_layout()
 
     fig.savefig(out_path, dpi=150)
     plt.close(fig)
@@ -321,8 +227,7 @@ def main():
         name = args.name or f"{args.start}_to_{args.end}"
         custom_window = Window(name, pd.Timestamp(args.start), pd.Timestamp(args.end))
 
-    with open(args.meta_path, "r", encoding="utf-8") as f:
-        meta = json.load(f)
+    meta = read_metadata(args.meta_path)
     seq_len = int(meta["seq_len"])
     horizon_hours = int(meta["horizon_hours"])
     mean = meta["mean"]
