@@ -143,12 +143,16 @@
         color: #475569;
         font-size: 11px;
       }
-      .arrow-line {
+      .arrow::before {
+        content: "";
+        order: 1;
         width: 2px;
         height: 18px;
         background: linear-gradient(to bottom, #334155, #475569);
       }
-      .arrow-head {
+      .arrow::after {
+        content: "";
+        order: 2;
         width: 0;
         height: 0;
         border-left: 6px solid transparent;
@@ -306,9 +310,7 @@
     <p class="subtitle">Entity Relationship & System Architecture Diagram</p>
 
     <div class="diagram">
-      <!-- ═══════════════════════════════════════════════════════ -->
       <!--  LAYER 1 — DATA SOURCES                               -->
-      <!-- ═══════════════════════════════════════════════════════ -->
       <div class="layer l-data">
         <div class="layer-label">Data Sources</div>
         <div class="layer-body">
@@ -482,29 +484,19 @@
       <div class="arrow-row">
         <div class="arrow">
           <div class="arrow-label">parse_omni.py</div>
-          <div class="arrow-line"></div>
-          <div class="arrow-head"></div>
         </div>
         <div class="arrow">
           <div class="arrow-label">load_flare_reports()</div>
-          <div class="arrow-line"></div>
-          <div class="arrow-head"></div>
         </div>
         <div class="arrow">
           <div class="arrow-label">fetch_kyoto_dst.py</div>
-          <div class="arrow-line"></div>
-          <div class="arrow-head"></div>
         </div>
         <div class="arrow">
           <div class="arrow-label">fetch_jb2008.py</div>
-          <div class="arrow-line"></div>
-          <div class="arrow-head"></div>
         </div>
       </div>
 
-      <!-- ═══════════════════════════════════════════════════════ -->
       <!--  LAYER 2 — FEATURE ENGINEERING / PROCESSED DATA       -->
-      <!-- ═══════════════════════════════════════════════════════ -->
       <div class="layer l-proc">
         <div class="layer-label">Processing</div>
         <div class="layer-body">
@@ -652,34 +644,22 @@
       <div class="arrow-row">
         <div class="arrow">
           <div class="arrow-label">train_lgbm.py</div>
-          <div class="arrow-line"></div>
-          <div class="arrow-head"></div>
         </div>
         <div class="arrow">
           <div class="arrow-label">train_dst_lstm.py</div>
-          <div class="arrow-line"></div>
-          <div class="arrow-head"></div>
         </div>
         <div class="arrow">
           <div class="arrow-label">train_drag.py</div>
-          <div class="arrow-line"></div>
-          <div class="arrow-head"></div>
         </div>
         <div class="arrow">
           <div class="arrow-label">train_sat_impact.py</div>
-          <div class="arrow-line"></div>
-          <div class="arrow-head"></div>
         </div>
         <div class="arrow">
           <div class="arrow-label">train_cme.py</div>
-          <div class="arrow-line"></div>
-          <div class="arrow-head"></div>
         </div>
       </div>
 
-      <!-- ═══════════════════════════════════════════════════════ -->
       <!--  LAYER 3 — ML MODELS                                  -->
-      <!-- ═══════════════════════════════════════════════════════ -->
       <div class="layer l-model">
         <div class="layer-label">ML Models</div>
         <div class="layer-body">
@@ -836,29 +816,19 @@
       <div class="arrow-row">
         <div class="arrow">
           <div class="arrow-label">_predict_latest()</div>
-          <div class="arrow-line"></div>
-          <div class="arrow-head"></div>
         </div>
         <div class="arrow">
           <div class="arrow-label">_fetch_kp() / _fetch_sep()</div>
-          <div class="arrow-line"></div>
-          <div class="arrow-head"></div>
         </div>
         <div class="arrow">
           <div class="arrow-label">_cme_live_payload()</div>
-          <div class="arrow-line"></div>
-          <div class="arrow-head"></div>
         </div>
         <div class="arrow">
           <div class="arrow-label">_series() / _dst_forecast()</div>
-          <div class="arrow-line"></div>
-          <div class="arrow-head"></div>
         </div>
       </div>
 
-      <!-- ═══════════════════════════════════════════════════════ -->
       <!--  LAYER 4 — API SERVER                                 -->
-      <!-- ═══════════════════════════════════════════════════════ -->
       <div class="layer l-api">
         <div class="layer-label">API Server</div>
         <div class="layer-body">
@@ -999,24 +969,16 @@
       <div class="arrow-row">
         <div class="arrow">
           <div class="arrow-label">HTTP JSON responses</div>
-          <div class="arrow-line"></div>
-          <div class="arrow-head"></div>
         </div>
         <div class="arrow">
           <div class="arrow-label">fetch() calls</div>
-          <div class="arrow-line"></div>
-          <div class="arrow-head"></div>
         </div>
         <div class="arrow">
           <div class="arrow-label">Next.js rewrites</div>
-          <div class="arrow-line"></div>
-          <div class="arrow-head"></div>
         </div>
       </div>
 
-      <!-- ═══════════════════════════════════════════════════════ -->
       <!--  LAYER 5 — FRONTEND / UI                              -->
-      <!-- ═══════════════════════════════════════════════════════ -->
       <div class="layer l-ui">
         <div class="layer-label">Frontend / UI</div>
         <div class="layer-body">
@@ -1133,24 +1095,16 @@
       <div class="arrow-row">
         <div class="arrow">
           <div class="arrow-label">Docker build</div>
-          <div class="arrow-line"></div>
-          <div class="arrow-head"></div>
         </div>
         <div class="arrow">
           <div class="arrow-label">Vercel deploy</div>
-          <div class="arrow-line"></div>
-          <div class="arrow-head"></div>
         </div>
         <div class="arrow">
           <div class="arrow-label">Nginx proxy</div>
-          <div class="arrow-line"></div>
-          <div class="arrow-head"></div>
         </div>
       </div>
 
-      <!-- ═══════════════════════════════════════════════════════ -->
       <!--  LAYER 6 — INFRASTRUCTURE                             -->
-      <!-- ═══════════════════════════════════════════════════════ -->
       <div class="layer l-infra">
         <div class="layer-label">Infrastructure</div>
         <div class="layer-body">
@@ -1241,9 +1195,7 @@
     </div>
     <!-- end diagram -->
 
-    <!-- ═══════════════════════════════════════════════════════════ -->
     <!--  RELATIONSHIPS SECTION                                    -->
-    <!-- ═══════════════════════════════════════════════════════════ -->
     <div style="max-width: 1300px; margin: 40px auto 0">
       <div class="section-header"><span> Entity Relationships</span></div>
       <hr class="divider" />
@@ -1314,9 +1266,7 @@
       </div>
     </div>
 
-    <!-- ═══════════════════════════════════════════════════════════ -->
     <!--  DATA FLOW SVG                                            -->
-    <!-- ═══════════════════════════════════════════════════════════ -->
     <div style="max-width: 1300px; margin: 40px auto 0">
       <div class="section-header"><span> Real-Time Data Flow</span></div>
       <hr class="divider" />

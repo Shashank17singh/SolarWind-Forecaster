@@ -789,7 +789,7 @@ Saved with each trained model:
 
 ### 6.5.3 Model Registry
 
-`models_deploy/registry.json` tracks all trained models:
+`models_deploy/registry.json.gz` tracks all trained models:
 
 ```json
 {

@@ -9,22 +9,14 @@ from pathlib import Path
 import joblib
 import numpy as np
 import pandas as pd
-import pyarrow.parquet as pq
 from sklearn.ensemble import GradientBoostingClassifier, GradientBoostingRegressor
 from sklearn.isotonic import IsotonicRegression
 from sklearn.metrics import log_loss, mean_absolute_error, mean_squared_error
 
-LABEL_COLS = {"storm_risk", "symh_future", "flare_mx_next_15m"}
-
-
-def _list_parquet_files(dir_path: str) -> list[Path]:
-    path = Path(dir_path)
-    if not path.exists():
-        raise FileNotFoundError(f"Missing parquet directory: {dir_path}")
-    files = sorted(path.glob("*.parquet"))
-    if not files:
-        raise FileNotFoundError(f"No parquet files found in: {dir_path}")
-    return files
+if __package__:
+    from .experiments.parquet_layout import read_parquet_layout
+else:
+    from experiments.parquet_layout import read_parquet_layout
 
 
 def _load_sample_from_shards(
@@ -83,13 +75,9 @@ def train_gradient_boosting(
     max_eval_rows: int,
     seed: int,
 ):
-    train_files = _list_parquet_files(os.path.join(parquet_dir, "train"))
-    val_files = _list_parquet_files(os.path.join(parquet_dir, "val"))
-    test_files = _list_parquet_files(os.path.join(parquet_dir, "test"))
-
-    schema_cols = pq.ParquetFile(train_files[0]).schema.names
-    feature_cols = [c for c in schema_cols if c not in LABEL_COLS and c != "time"]
-    flare_available = "flare_mx_next_15m" in schema_cols
+    train_files, val_files, test_files, feature_cols, flare_available = read_parquet_layout(
+        parquet_dir
+    )
 
     print(f"[sklearn] features={len(feature_cols)} flare={flare_available}", flush=True)
 

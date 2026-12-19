@@ -1,21 +1,27 @@
+import gzip
 import json
-import os
 from datetime import UTC, datetime
+
+if __package__:
+    from .metadata_io import metadata_path, read_metadata
+else:
+    from metadata_io import metadata_path, read_metadata
+
 
 DEFAULT_REGISTRY = "models_deploy/registry.json"
 
 
 def _load_registry(path: str) -> dict:
-    if not os.path.exists(path):
-        return {"models": []}
-    with open(path, "r", encoding="utf-8") as f:
-        return json.load(f)
+    resolved = metadata_path(path)
+    return read_metadata(resolved) if resolved.exists() else {"models": []}
 
 
 def _write_registry(path: str, payload: dict) -> None:
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(payload, f, indent=2)
+    resolved = metadata_path(path)
+    resolved.parent.mkdir(parents=True, exist_ok=True)
+    opener = gzip.open if resolved.suffix == ".gz" else open
+    with opener(resolved, "wt", encoding="utf-8") as handle:
+        json.dump(payload, handle, indent=2)
 
 
 def register_model(
