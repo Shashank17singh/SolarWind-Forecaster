@@ -5,22 +5,19 @@ from pathlib import Path
 import joblib
 import numpy as np
 import pandas as pd
-import pyarrow.parquet as pq
 from sklearn.linear_model import SGDClassifier, SGDRegressor
 from sklearn.metrics import log_loss
 from sklearn.preprocessing import StandardScaler
 
-LABEL_COLS = {"storm_risk", "symh_future", "flare_mx_next_15m"}
+if __package__:
+    from .parquet_layout import read_parquet_layout
+else:
+    from parquet_layout import read_parquet_layout
 
 
-def _list_parquet_files(dir_path: str) -> list[Path]:
-    path = Path(dir_path)
-    if not path.exists():
-        raise FileNotFoundError(f"Missing parquet directory: {dir_path}")
-    files = sorted(path.glob("*.parquet"))
-    if not files:
-        raise FileNotFoundError(f"No parquet files found in: {dir_path}")
-    return files
+def _feature_matrix(df: pd.DataFrame, feature_cols: list[str]) -> np.ndarray:
+    features = df[feature_cols].to_numpy(dtype=np.float32)
+    return np.nan_to_num(features, copy=not features.flags.writeable)
 
 
 def _sample_df(df: pd.DataFrame, n: int, seed: int) -> pd.DataFrame:
@@ -62,8 +59,7 @@ def _estimate_class_weights(
 
 
 def _extract_xy(df: pd.DataFrame, feature_cols: list[str]):
-    X = df[feature_cols].to_numpy(dtype=np.float32)
-    np.nan_to_num(X, copy=False)
+    X = _feature_matrix(df, feature_cols)
     y_storm = df["storm_risk"].astype("int8").to_numpy()
     y_symh = df["symh_future"].astype("float32").to_numpy()
     if "flare_mx_next_15m" in df.columns:
@@ -83,14 +79,33 @@ def _fit_scaler(train_files: list[Path], feature_cols: list[str]) -> StandardSca
     total = 0
     for path in train_files:
         df = pd.read_parquet(path)
-        X = df[feature_cols].to_numpy(dtype=np.float32)
-        np.nan_to_num(X, copy=False)
+        X = _feature_matrix(df, feature_cols)
         scaler.partial_fit(X)
         total += len(df)
         print(f"[scale] {path.name} rows={len(df)} total={total}", flush=True)
     if total == 0:
         raise RuntimeError("No rows found while fitting scaler.")
     return scaler
+
+
+def _evaluation_batches(files, feature_cols, label_col, max_rows, seed, dtype):
+    total = 0
+    for i, path in enumerate(files, start=1):
+        df = pd.read_parquet(path)
+        if max_rows and total >= max_rows:
+            break
+        if max_rows:
+            remaining = max_rows - total
+            df = _sample_df(df, min(remaining, len(df)), seed + total)
+        X = _feature_matrix(df, feature_cols)
+        y = (
+            pd.to_numeric(df[label_col], errors="coerce")
+            .fillna(0)
+            .astype(dtype)
+            .to_numpy()
+        )
+        yield i, X, y
+        total += len(y)
 
 
 def _eval_classifier(
@@ -105,21 +120,7 @@ def _eval_classifier(
     total = 0
     total_loss = 0.0
     total_acc = 0
-    for i, path in enumerate(files, start=1):
-        df = pd.read_parquet(path)
-        if max_rows and total >= max_rows:
-            break
-        if max_rows:
-            remaining = max_rows - total
-            df = _sample_df(df, min(remaining, len(df)), seed + total)
-        X = df[feature_cols].to_numpy(dtype=np.float32)
-        np.nan_to_num(X, copy=False)
-        y = (
-            pd.to_numeric(df[label_col], errors="coerce")
-            .fillna(0)
-            .astype("int8")
-            .to_numpy()
-        )
+    for i, X, y in _evaluation_batches(files, feature_cols, label_col, max_rows, seed, "int8"):
         Xs = scaler.transform(X)
         prob = model.predict_proba(Xs)[:, 1]
         total_loss += log_loss(y, prob, labels=[0, 1]) * len(y)
@@ -143,21 +144,7 @@ def _eval_regressor(
     total = 0
     abs_sum = 0.0
     sq_sum = 0.0
-    for i, path in enumerate(files, start=1):
-        df = pd.read_parquet(path)
-        if max_rows and total >= max_rows:
-            break
-        if max_rows:
-            remaining = max_rows - total
-            df = _sample_df(df, min(remaining, len(df)), seed + total)
-        X = df[feature_cols].to_numpy(dtype=np.float32)
-        np.nan_to_num(X, copy=False)
-        y = (
-            pd.to_numeric(df[label_col], errors="coerce")
-            .fillna(0)
-            .astype("float32")
-            .to_numpy()
-        )
+    for i, X, y in _evaluation_batches(files, feature_cols, label_col, max_rows, seed, "float32"):
         Xs = scaler.transform(X)
         pred = model.predict(Xs)
         diff = pred - y
@@ -177,13 +164,9 @@ def train_streaming(
     max_eval_rows: int,
     seed: int,
 ):
-    train_files = _list_parquet_files(os.path.join(parquet_dir, "train"))
-    val_files = _list_parquet_files(os.path.join(parquet_dir, "val"))
-    test_files = _list_parquet_files(os.path.join(parquet_dir, "test"))
-
-    schema_cols = pq.ParquetFile(train_files[0]).schema.names
-    feature_cols = [c for c in schema_cols if c not in LABEL_COLS and c != "time"]
-    flare_available = "flare_mx_next_15m" in schema_cols
+    train_files, val_files, test_files, feature_cols, flare_available = read_parquet_layout(
+        parquet_dir
+    )
 
     print(f"[train] features={len(feature_cols)} flare={flare_available}", flush=True)
 
