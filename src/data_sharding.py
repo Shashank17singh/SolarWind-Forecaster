@@ -17,17 +17,16 @@ def _parse_ts(value: str | None, label: str) -> pd.Timestamp | None:
     return ts
 
 
-def _prepare_chunk(chunk: pd.DataFrame, numeric_cols: list[str]) -> pd.DataFrame:
+def prepare_dataset_chunk(chunk: pd.DataFrame, numeric_cols: list[str]) -> pd.DataFrame:
     chunk = chunk[chunk["time"] != "time"].copy()
-    chunk.loc[:, "time"] = pd.to_datetime(
+    chunk["time"] = pd.to_datetime(
         chunk["time"],
         format="mixed",
         errors="coerce",
         cache=True,
     )
     for col in numeric_cols:
-        chunk.loc[:, col] = pd.to_numeric(chunk[col], errors="coerce")
-    chunk = chunk.dropna(subset=["time"])
+        chunk[col] = pd.to_numeric(chunk[col], errors="coerce")
     return chunk
 
 
@@ -78,7 +77,7 @@ def shard_dataset(
         ),
         start=1,
     ):
-        chunk = _prepare_chunk(chunk, numeric_cols)
+        chunk = prepare_dataset_chunk(chunk, numeric_cols).dropna(subset=["time"])
         if start_ts is not None:
             chunk = chunk[chunk["time"] >= start_ts]
         if end_ts is not None:

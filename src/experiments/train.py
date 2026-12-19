@@ -1,17 +1,24 @@
 import argparse
 import os
+import sys
 import time
 from datetime import UTC, datetime
+from pathlib import Path
 
 import joblib
 import numpy as np
 import pandas as pd
-from model_registry import register_model
 from sklearn.ensemble import (
     HistGradientBoostingClassifier,
     HistGradientBoostingRegressor,
 )
 from sklearn.metrics import average_precision_score, mean_absolute_error, roc_auc_score
+
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
+from src.data_sharding import prepare_dataset_chunk
+from src.experiments.model_registry import register_model
 
 
 def time_split(df: pd.DataFrame, train_end: str, val_end: str):
@@ -59,16 +66,7 @@ def load_dataset(
         ),
         start=1,
     ):
-        chunk = chunk[chunk["time"] != "time"].copy()
-
-        chunk.loc[:, "time"] = pd.to_datetime(
-            chunk["time"],
-            format="mixed",
-            errors="coerce",
-            cache=True,
-        )
-        for col in numeric_cols:
-            chunk.loc[:, col] = pd.to_numeric(chunk[col], errors="coerce")
+        chunk = prepare_dataset_chunk(chunk, numeric_cols)
 
         if start_ts is not None:
             chunk = chunk[chunk["time"] >= start_ts]

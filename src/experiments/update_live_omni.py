@@ -2,15 +2,21 @@ import argparse
 import json
 import math
 import os
+import sys
 import time
 from datetime import timedelta
+from pathlib import Path
 from urllib.request import Request, urlopen
 
 import numpy as np
 import pandas as pd
-from build_dataset import FEATURE_COLS
-from config import CONFIG
-from data_quality import read_tail_csv
+
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
+from src.experiments.config import CONFIG
+from src.experiments.data_quality import read_tail_csv
+from src.feature_engineering import FEATURE_COLS
 
 MAG_URL = "https://services.swpc.noaa.gov/json/rtsw/rtsw_mag_1m.json"
 PLASMA_URL = "https://services.swpc.noaa.gov/json/rtsw/rtsw_wind_1m.json"
@@ -40,12 +46,7 @@ def _rows_to_df(rows) -> pd.DataFrame:
         if "active" in df.columns:
             active = df[df["active"]]
             df = active if not active.empty else df
-        if "time_tag" not in df.columns:
-            raise ValueError("Expected time_tag column in upstream data")
-        df["time"] = pd.to_datetime(
-            df["time_tag"], errors="coerce", utc=True
-        ).dt.tz_convert(None)
-        df = df.drop(columns=["time_tag"], errors="ignore")
+        df = _parse_upstream_time(df)
 
         rename_map = {
             "proton_speed": "speed",
@@ -64,13 +65,14 @@ def _rows_to_df(rows) -> pd.DataFrame:
     header = rows[0]
     data = rows[1:]
     df = pd.DataFrame(data, columns=header)
+    return _parse_upstream_time(df)
+
+
+def _parse_upstream_time(df: pd.DataFrame) -> pd.DataFrame:
     if "time_tag" not in df.columns:
         raise ValueError("Expected time_tag column in upstream data")
-    df["time"] = pd.to_datetime(
-        df["time_tag"], errors="coerce", utc=True
-    ).dt.tz_convert(None)
-    df = df.drop(columns=["time_tag"])
-    return df
+    df["time"] = pd.to_datetime(df["time_tag"], errors="coerce", utc=True).dt.tz_convert(None)
+    return df.drop(columns=["time_tag"])
 
 
 def _align_time(df: pd.DataFrame) -> pd.DataFrame:
@@ -205,9 +207,7 @@ def _compute_fields(df: pd.DataFrame) -> pd.DataFrame:
     return out
 
 
-def update_live_omni(
-    output_csv: str, min_new_rows: int = 1, backfill_minutes: int = 60
-):
+def _fetch_aligned_upstream() -> pd.DataFrame:
     mag_rows = _fetch_json(MAG_URL)
     plasma_rows = _fetch_json(PLASMA_URL)
 
@@ -217,7 +217,12 @@ def update_live_omni(
         raise RuntimeError("No data returned from upstream endpoints.")
 
     df = pd.merge(mag, plasma, on="time", how="outer").sort_values("time")
-    df = _align_time(df)
+    return _align_time(df)
+
+def update_live_omni(
+    output_csv: str, min_new_rows: int = 1, backfill_minutes: int = 60
+):
+    df = _fetch_aligned_upstream()
     _validate_df(df)
     last_ts = _read_last_timestamp(output_csv)
     if last_ts is not None:
@@ -255,16 +260,7 @@ def update_live_omni(
 
 
 def fetch_live_omni_window(minutes: int = 180) -> pd.DataFrame:
-    mag_rows = _fetch_json(MAG_URL)
-    plasma_rows = _fetch_json(PLASMA_URL)
-
-    mag = _rows_to_df(mag_rows)
-    plasma = _rows_to_df(plasma_rows)
-    if mag.empty or plasma.empty:
-        raise RuntimeError("No data returned from upstream endpoints.")
-
-    df = pd.merge(mag, plasma, on="time", how="outer").sort_values("time")
-    df = _align_time(df)
+    df = _fetch_aligned_upstream()
     out = _compute_fields(df)
     out = out.dropna(subset=["time"])
     out = out.dropna(subset=["bz_gsm", "flow_speed", "proton_density"], how="all")
