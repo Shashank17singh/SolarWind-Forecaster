@@ -7,6 +7,12 @@ A data science pipeline and Scikit-learn Gradient Boosting model for 15-minute f
 
 ---
 
+## Verified scope and validation
+
+- **Functional / data scope:** The forecasting pipeline is designed for geomagnetic conditions, with a 15-minute short-term forecast target and NASA/NOAA ingestion; see [model training](src/model_training.py) and [ingestion](src/data_ingestion.py).
+- **Automated validation:** 2 pytest tests passed ([GitHub Actions run, 2026-12-18](https://github.com/Shashank17singh/SolarWind-Forecaster/actions/runs/50378950793), commit `827bdfc`). No measured statement or branch coverage percentage was verified.
+- **Measurement limits:** The [CME](models_deploy/cme_impact_model_meta.json), [satellite](models_deploy/sat_impact_model_meta.json) and [24-hour solar wind](models_deploy/solar_wind_lstm_24h_meta.json) metadata explicitly mark their metrics as stubs. They are not measured results. The raw training data are external; no audited row count or validated model performance is claimed.
+
 ## Overview
 
 SolarWind Forecaster is a space weather analytics system designed to predict short-term geomagnetic storm disturbances ($Sym\text{-}H$ index) 15 minutes in advance. Ingesting solar wind magnetic field telemetry and plasma parameters from NASA OMNIWeb alongside solar flare observations from NOAA GOES XRS, the pipeline computes rolling statistical windows and temporal lag indicators to train an ensemble Gradient Boosting regressor. An interactive Streamlit dashboard enables researchers to visualize geomagnetic risks and analyze real-time storm probability curves.
