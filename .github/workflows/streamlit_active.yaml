@@ -12,10 +12,26 @@ permissions:
 jobs:
   keep-active:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Wake the app if it is asleep
+        id: wake
+        continue-on-error: true
         uses: gpenessot/streamlit-keep-alive@1640101c229364726a5f3adf78ad095c53ef2283
         with:
+          timeout: '150'
+          app-urls: |
+            https://solarwind-forecaster.streamlit.app/
+
+      - name: Pause before retrying failed wake
+        if: steps.wake.outcome == 'failure'
+        run: sleep 20
+
+      - name: Retry waking the app
+        if: steps.wake.outcome == 'failure'
+        uses: gpenessot/streamlit-keep-alive@1640101c229364726a5f3adf78ad095c53ef2283
+        with:
+          timeout: '180'
           app-urls: |
             https://solarwind-forecaster.streamlit.app/
 
