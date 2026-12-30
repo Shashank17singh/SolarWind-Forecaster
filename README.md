@@ -1,6 +1,19 @@
-# SolarWind Forecaster
+<div align="center">
 
-A data science pipeline and Scikit-learn Gradient Boosting model for 15-minute forecasting of geomagnetic storm risk from NASA/NOAA datasets.
+# SolarWind Forecaster - 15-Minute Geomagnetic Storm ML
+
+**A space weather pipeline and Scikit-learn Gradient Boosting model for 15-minute forecasting of geomagnetic storm risk from NASA/NOAA data**
+
+![Scikit-Learn](https://img.shields.io/badge/Scikit--Learn-Gradient%20Boosting-F7931E?style=for-the-badge&logo=scikitlearn&logoColor=white)
+![NASA OMNI](https://img.shields.io/badge/NASA%20OMNI-Solar%20Wind-0B3D91?style=for-the-badge&logo=nasa&logoColor=white)
+![Python](https://img.shields.io/badge/Python-Time%20Series-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![Streamlit](https://img.shields.io/badge/Streamlit-Dashboard-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)
+
+</div>
+
+---
+
+![SolarWind Forecaster System Architecture](SolarWind-Forecaster.jpg)
 
 > **Live Deployments:**
 > * **Interactive Streamlit App:** [solarwind-forecaster.streamlit.app](https://solarwind-forecaster.streamlit.app/)

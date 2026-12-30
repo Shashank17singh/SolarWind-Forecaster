@@ -1,6 +1,6 @@
 {
   "version": "2026-02-07",
-  "comment": "Feature drift baseline — mean and std computed from training data. Update by running src/compute_feature_baseline.py.",
+  "comment": "Feature drift baseline - mean and std computed from training data. Update by running src/compute_feature_baseline.py.",
   "feature_stats": {
     "bz_gsm": { "mean": -0.12, "std": 3.8 },
     "by_gsm": { "mean": 0.05, "std": 3.6 },

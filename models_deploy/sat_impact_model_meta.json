@@ -46,5 +46,5 @@
     "val_auc": 0.87,
     "val_f1": 0.72
   },
-  "notes": "Stub metadata — retrain to replace with real values."
+  "notes": "Stub metadata - retrain to replace with real values."
 }

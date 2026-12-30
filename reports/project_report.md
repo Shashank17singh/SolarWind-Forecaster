@@ -8,13 +8,13 @@
 
 Space Weather Sentinel is a real-time machine learning system that monitors solar activity and forecasts geomagnetic storm risk, satellite drag, solar flare probability, and radiation hazards. It ingests live data from NASA/NOAA satellite feeds, runs multiple trained ML models, and presents all predictions on a live web dashboard accessible through any browser.
 
-The system addresses a critical operational need — space weather events cause billions of dollars in damage to satellites, power grids, GPS infrastructure, and communication systems every year. By providing 15-minute to 30-day forecasts across multiple hazard types, this project gives satellite operators, power companies, and space agencies actionable early warning.
+The system addresses a critical operational need - space weather events cause billions of dollars in damage to satellites, power grids, GPS infrastructure, and communication systems every year. By providing 15-minute to 30-day forecasts across multiple hazard types, this project gives satellite operators, power companies, and space agencies actionable early warning.
 
 ---
 
 ## 2. Problem Statement
 
-The Sun constantly emits charged particles, magnetic fields, and radiation toward Earth. When this activity intensifies — during solar flares, coronal mass ejections (CMEs), or geomagnetic storms — it can:
+The Sun constantly emits charged particles, magnetic fields, and radiation toward Earth. When this activity intensifies - during solar flares, coronal mass ejections (CMEs), or geomagnetic storms - it can:
 
 - Increase atmospheric drag on low-Earth orbit satellites, causing orbit decay
 - Damage satellite electronics through radiation
@@ -84,7 +84,7 @@ Existing tools from NOAA/NASA provide forecasts but require expert interpretatio
                   │
 ┌─────────────────▼───────────────────────────────────┐
 │              API SERVER (Python)                    │
-│  src/server.py  — ThreadingHTTPServer               │
+│  src/server.py  - ThreadingHTTPServer               │
 │  /api/metrics   /api/kp     /api/series             │
 │  /api/alerts    /api/aurora /api/dst                │
 │  /api/cme       /api/enlil  /api/health             │
@@ -163,9 +163,9 @@ Key engineered features used across models:
 
 | Feature            | Description                                       |
 | ------------------ | ------------------------------------------------- |
-| `bz_gsm`           | North-south magnetic field — primary storm driver |
-| `bz_south`         | max(0, −Bz) — only southward component            |
-| `vbz_south`        | V × Bz_south — reconnection proxy                 |
+| `bz_gsm`           | North-south magnetic field - primary storm driver |
+| `bz_south`         | max(0, −Bz) - only southward component            |
+| `vbz_south`        | V × Bz_south - reconnection proxy                 |
 | `flow_speed`       | Solar wind velocity (km/s)                        |
 | `flow_pressure`    | Dynamic pressure (nPa)                            |
 | `proton_density`   | Particle density (cm⁻³)                           |
@@ -285,25 +285,25 @@ Step 5: Serve
 
 The live web dashboard includes:
 
-- **Alert Banner** — Real-time storm risk level (Normal / Elevated / Severe)
-- **Storm Risk Gauge** — Animated probability meter with color coding
-- **Kp Index Card** — Current planetary K-index with progress bar
-- **Dst / SYM-H Card** — Current value + 15-min forecast + trend arrow
-- **Flare Risk Card** — M/X probability + current X-ray class + flux
-- **SEP / Radiation Card** — S-scale radiation storm level + proton flux
-- **Satellite Drag Card** — Per-satellite drag acceleration with custom inputs
-- **Satellite Impact Card** — Anomaly probability for selected satellite
-- **Live Solar Wind Card** — Real-time Bz, speed, density
-- **Time Series Charts** — Last 12 hours of SYM/H, Bz, solar wind speed
-- **CME Forecast Panel** — Live event prediction + climatology + scenario tool
-- **Dst Forecast Panel** — Historical comparison + 72-hour + 30-day outlook
-- **Solar Wind Forecast** — ML 7-day + WSA-Enlil physics model
-- **Aurora Panel** — NOAA OVATION north/south nowcast and forecast images
-- **Alerts Panel** — Live NOAA bulletins (watches, warnings, alerts)
-- **GPS Impact Panel** — Positioning accuracy degradation estimates
-- **SatCom Panel** — UHF/SHF link quality and outage probability
-- **Solar Image Gallery** — Live SDO, ACE, CCOR-1, magnetometer feeds
-- **Deep Dive Links** — Detailed pages for solar wind, flares, protons, aurora, magnetometers
+- **Alert Banner** - Real-time storm risk level (Normal / Elevated / Severe)
+- **Storm Risk Gauge** - Animated probability meter with color coding
+- **Kp Index Card** - Current planetary K-index with progress bar
+- **Dst / SYM-H Card** - Current value + 15-min forecast + trend arrow
+- **Flare Risk Card** - M/X probability + current X-ray class + flux
+- **SEP / Radiation Card** - S-scale radiation storm level + proton flux
+- **Satellite Drag Card** - Per-satellite drag acceleration with custom inputs
+- **Satellite Impact Card** - Anomaly probability for selected satellite
+- **Live Solar Wind Card** - Real-time Bz, speed, density
+- **Time Series Charts** - Last 12 hours of SYM/H, Bz, solar wind speed
+- **CME Forecast Panel** - Live event prediction + climatology + scenario tool
+- **Dst Forecast Panel** - Historical comparison + 72-hour + 30-day outlook
+- **Solar Wind Forecast** - ML 7-day + WSA-Enlil physics model
+- **Aurora Panel** - NOAA OVATION north/south nowcast and forecast images
+- **Alerts Panel** - Live NOAA bulletins (watches, warnings, alerts)
+- **GPS Impact Panel** - Positioning accuracy degradation estimates
+- **SatCom Panel** - UHF/SHF link quality and outage probability
+- **Solar Image Gallery** - Live SDO, ACE, CCOR-1, magnetometer feeds
+- **Deep Dive Links** - Detailed pages for solar wind, flares, protons, aurora, magnetometers
 
 ---
 
@@ -320,7 +320,7 @@ The live web dashboard includes:
 | Inference latency                   | < 10 milliseconds              |
 | Data refresh rate                   | Every 1 minute (live)          |
 | Model cache TTL                     | Configurable (default ~60 sec) |
-| Runs without GPU                    | Yes — tree models only         |
+| Runs without GPU                    | Yes - tree models only         |
 | Satellite configurations            | 5 presets + fully custom       |
 
 ---
@@ -346,11 +346,11 @@ Both models are complementary. Surya watches the Sun and gives days of warning. 
 
 ## 14. Limitations
 
-- Storm risk model is calibrated for SYM/H ≤ −50 nT — moderate storm threshold. Extreme events (SYM/H < −200 nT) are rare in training data and may be under-predicted.
+- Storm risk model is calibrated for SYM/H ≤ −50 nT - moderate storm threshold. Extreme events (SYM/H < −200 nT) are rare in training data and may be under-predicted.
 - GPS/GNSS and SatCom impact panels are heuristic mappings from storm/Kp/SEP levels, not independently trained models.
 - Flare prediction accuracy depends on availability of real-time X-ray flux; model falls back to flux proxy when the trained flare model is unavailable.
 - Data latency from NOAA/NASA upstream feeds (typically 1–5 minutes) limits true real-time accuracy.
-- The LSTM Dst model requires 48 hours of continuous hourly history — gaps in data reduce forecast quality.
+- The LSTM Dst model requires 48 hours of continuous hourly history - gaps in data reduce forecast quality.
 
 ---
 
@@ -368,7 +368,7 @@ Both models are complementary. Surya watches the Sun and gives days of warning. 
 
 ## 16. Conclusion
 
-Space Weather Sentinel is a complete, production-ready space weather forecasting system built on 30 years of real NASA data. It combines classical ML (LightGBM), deep learning (LSTM + Attention), and real-time data ingestion into a single deployable package. The live dashboard gives satellite operators, power grid managers, and space agencies actionable risk information across multiple hazard types — all running on a single server with no GPU requirement and millisecond inference latency.
+Space Weather Sentinel is a complete, production-ready space weather forecasting system built on 30 years of real NASA data. It combines classical ML (LightGBM), deep learning (LSTM + Attention), and real-time data ingestion into a single deployable package. The live dashboard gives satellite operators, power grid managers, and space agencies actionable risk information across multiple hazard types - all running on a single server with no GPU requirement and millisecond inference latency.
 
 ---
 

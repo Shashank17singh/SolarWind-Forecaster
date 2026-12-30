@@ -30,5 +30,5 @@
     "val_f1": 0.68,
     "transit_rmse_hours": 6.4
   },
-  "notes": "Stub metadata — retrain to replace with real values."
+  "notes": "Stub metadata - retrain to replace with real values."
 }
