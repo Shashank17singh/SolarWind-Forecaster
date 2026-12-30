@@ -4,10 +4,10 @@
 
 **A space weather pipeline and Scikit-learn Gradient Boosting model for 15-minute forecasting of geomagnetic storm risk from NASA/NOAA data**
 
-![Scikit-Learn](https://img.shields.io/badge/Scikit--Learn-F7931E?style=for-the-badge&logo=scikitlearn&logoColor=white)
-![NASA OMNI](https://img.shields.io/badge/NASA%20OMNI-0B3D91?style=for-the-badge&logo=nasa&logoColor=white)
-![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
-![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)
+![Scikit-Learn](https://img.shields.io/badge/Scikit--Learn-Gradient%20Boosting-F7931E?style=for-the-badge&logo=scikitlearn&logoColor=white)
+![NASA OMNI](https://img.shields.io/badge/NASA%20OMNI-Solar%20Wind-0B3D91?style=for-the-badge&logo=nasa&logoColor=white)
+![Python](https://img.shields.io/badge/Python-Time%20Series-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![Streamlit](https://img.shields.io/badge/Streamlit-Dashboard-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)
 
 </div>
 
