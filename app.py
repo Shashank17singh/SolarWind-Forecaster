@@ -18,6 +18,11 @@ st.set_page_config(page_title="SolarWind Forecaster", layout="wide")
 
 CUSTOM_CSS = """
 <style>
+[data-testid="stMainBlockContainer"] { padding-top: 3.75rem; padding-bottom: 1rem; }
+[data-testid="stMainBlockContainer"] h1 { padding-top: 0.5rem; }
+[data-testid="stSidebarHeader"] { position: absolute; right: 0; z-index: 1; }
+[data-testid="stSidebarUserContent"] { padding-bottom: 1rem; }
+[data-testid="stSidebarUserContent"] :is(h1, h2, h3) { padding-right: 2.5rem; }
 /* Hallmark · checked: 2026-10-31 · genre: modern-minimal (inferred)
  * fixed: 21 tokens lifted, focus, motion and states added · structural: left for the owner, see the audit
  * built: the project · redesign: polish · v2.0.0 */
@@ -162,7 +167,7 @@ textarea:disabled {
 }
 </style>
 """
-st.markdown(CUSTOM_CSS, unsafe_allow_html=True)
+st.html(CUSTOM_CSS)
 
 st.title("SolarWind Forecaster: Geomagnetic Storm Forecaster")
 st.markdown("""
