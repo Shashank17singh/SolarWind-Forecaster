@@ -7,6 +7,17 @@ on:
     branches: [ "main", "master" ]
 
 jobs:
+  ruff:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/ruff-action@v3
+        with:
+          version: "0.17.8"
+          args: check .
+
   lint-and-test:
     runs-on: ubuntu-latest
     steps:
